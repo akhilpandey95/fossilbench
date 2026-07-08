@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FossilBench | Does this benchmark become a fossil?</title>
+    <meta
+      name="description"
+      content="A paper-style FossilBench essay about benchmark fossilization and science-facing evaluation records."
+    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;family=Source+Serif+4:opsz,wght@8..60,300..700&amp;display=swap"
+      rel="stylesheet"
+    >
+    <link rel="icon" href="data:,">
+    <style>
+      :root {
+        --paper: #f2ede4;
+        --paper-deep: #e6ddd0;
+        --paper-bright: #f8f6ef;
+        --ink: #171310;
+        --muted: #6f655d;
+        --line: rgba(23, 19, 16, 0.16);
+        --line-dark: rgba(23, 19, 16, 0.6);
+        --accent: #6f3f2b;
+        --accent-hot: #a65325;
+        --olive: #465a47;
+        --blue: #456178;
+        --content-width: min(1100px, calc(100vw - 3rem));
+        --paper-width: min(960px, calc(100vw - 3rem));
+        --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+        --display: "Fraunces", "Source Serif 4", Georgia, serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.72), transparent 36%),
+          linear-gradient(180deg, #f7f3ec 0%, var(--paper) 48%, #ede6dc 100%);
+        color: var(--ink);
+        font-family: var(--serif);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .page-shell {
+        position: relative;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .page-noise {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.52;
+        background:
+          radial-gradient(circle at 14% 18%, rgba(111, 63, 43, 0.1), transparent 18%),
+          radial-gradient(circle at 86% 20%, rgba(70, 90, 71, 0.12), transparent 20%),
+          radial-gradient(circle at 48% 72%, rgba(69, 97, 120, 0.06), transparent 22%),
+          radial-gradient(circle at 52% 78%, rgba(111, 63, 43, 0.08), transparent 24%);
+        filter: blur(8px);
+        transform: translate3d(0, 0, 0);
+        animation: drift 18s ease-in-out infinite alternate;
+      }
+
+      .site-header {
+        width: var(--content-width);
+        margin: 0 auto;
+        padding: 1.75rem 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .site-mark,
+      .site-nav a,
+      .figure-legend,
+      .specimen-index {
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        justify-content: flex-end;
+      }
+
+      .site-nav a {
+        position: relative;
+        padding-bottom: 0.2rem;
+      }
+
+      .site-nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 180ms ease;
+      }
+
+      .site-nav a:hover::after,
+      .site-nav a:focus-visible::after,
+      .site-nav a[aria-current="page"]::after {
+        transform: scaleX(1);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        min-height: calc(100svh - 9rem);
+        display: grid;
+        align-items: start;
+      }
+
+      .paper {
+        width: var(--paper-width);
+        margin: 1.2rem auto 0;
+        padding: 1.65rem 0 5.5rem;
+        border-top: 5px solid var(--ink);
+      }
+
+      .paper h1 {
+        max-width: none;
+        margin: 1.25rem auto 0;
+        padding: 0 1rem 1.65rem;
+        border-bottom: 4px solid var(--ink);
+        font-family: var(--display);
+        font-size: clamp(3rem, 6vw, 3.7rem);
+        font-variant-caps: small-caps;
+        font-weight: 650;
+        line-height: 0.86;
+        letter-spacing: 0;
+        text-align: center;
+        text-wrap: balance;
+      }
+
+      .paper-kicker {
+        margin: 0;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+
+      .paper-authors {
+        margin: 4.25rem 0 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: center;
+        color: var(--ink);
+      }
+
+      .paper-affiliation {
+        max-width: 38rem;
+        margin: 0.55rem auto 0;
+        font-size: 0.92rem;
+        line-height: 1.45;
+        text-align: center;
+        color: rgba(23, 19, 16, 0.86);
+      }
+
+      .paper-affiliation span {
+        white-space: nowrap;
+      }
+
+      .paper-section {
+        width: min(800px, 100%);
+        margin: 5.75rem auto 0;
+        position: relative;
+      }
+
+      .paper-section.wide {
+        width: min(900px, 100%);
+      }
+
+      .paper-section h2 {
+        margin: 0 0 1.05rem;
+        font-family: var(--serif);
+        font-size: 1.42rem;
+        font-weight: 700;
+        line-height: 1.1;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      .paper-section p {
+        margin: 0;
+        font-size: 0.92rem;
+        font-weight: 400;
+        line-height: 1.35;
+        text-align: justify;
+        hyphens: none;
+        color: var(--ink);
+      }
+
+      .paper-section p + p {
+        margin-top: 1rem;
+      }
+
+      .paper-section a {
+        color: var(--accent);
+        border-bottom: 1px solid currentColor;
+      }
+
+      .paper-figure,
+      .cycle-figure,
+      .experiment-figure {
+        margin: 1.45rem 0 0;
+      }
+
+      .figure-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem 0.9rem;
+        align-items: center;
+        margin: 0 auto 0.8rem;
+        padding: 0.35rem 0.6rem;
+        border-top: 1px solid rgba(23, 19, 16, 0.2);
+        border-bottom: 1px solid rgba(23, 19, 16, 0.2);
+        line-height: 1.35;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+
+      .figure-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.34rem;
+      }
+
+      .legend-key {
+        width: 0.72rem;
+        height: 0.18rem;
+        display: inline-block;
+        background: var(--ink);
+      }
+
+      .legend-key.hot {
+        background: var(--accent-hot);
+      }
+
+      .legend-key.olive {
+        background: var(--olive);
+      }
+
+      .legend-dot {
+        width: 0.42rem;
+        height: 0.42rem;
+        display: inline-block;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper-bright);
+      }
+
+      figure {
+        padding: 0;
+      }
+
+      figcaption,
+      .paper-table caption {
+        margin: 0.65rem auto 0;
+        max-width: 48rem;
+        font-size: 0.92rem;
+        line-height: 1.35;
+        text-align: left;
+        color: rgba(23, 19, 16, 0.78);
+      }
+
+      figcaption strong,
+      .paper-table caption strong {
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .chart-panel {
+        width: 100%;
+        min-height: 22rem;
+        border-top: 1px solid var(--line-dark);
+        border-bottom: 1px solid var(--line-dark);
+        overflow: visible;
+      }
+
+      .chart-grid line {
+        stroke: rgba(23, 19, 16, 0.12);
+        stroke-width: 1;
+      }
+
+      .chart-axis line {
+        stroke: rgba(23, 19, 16, 0.52);
+        stroke-width: 1;
+      }
+
+      .chart-axis text,
+      .chart-label,
+      .chart-family,
+      .chart-title,
+      .node-label,
+      .node-note,
+      .experiment-label {
+        font-family: var(--serif);
+        fill: var(--ink);
+      }
+
+      .chart-axis text {
+        font-size: 10px;
+        fill: rgba(23, 19, 16, 0.58);
+      }
+
+      .chart-title {
+        font-size: 13px;
+        font-weight: 700;
+        text-anchor: middle;
+        text-transform: uppercase;
+      }
+
+      .chart-family {
+        font-size: 13px;
+        font-weight: 700;
+        text-anchor: end;
+        text-transform: uppercase;
+      }
+
+      .chart-label {
+        font-size: 9px;
+        font-weight: 700;
+        fill: rgba(23, 19, 16, 0.68);
+      }
+
+      .cycle-line,
+      .experiment-line {
+        fill: none;
+        stroke: rgba(23, 19, 16, 0.66);
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .cycle-line.hot,
+      .experiment-line.hot {
+        stroke: var(--accent-hot);
+        stroke-dasharray: 5 4;
+      }
+
+      .cycle-node {
+        fill: var(--paper-bright);
+        stroke: var(--ink);
+        stroke-width: 1.35;
+      }
+
+      .cycle-node.hot {
+        stroke: var(--accent-hot);
+        stroke-width: 2;
+      }
+
+      .node-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-anchor: middle;
+      }
+
+      .node-note {
+        font-size: 8.5px;
+        fill: rgba(23, 19, 16, 0.62);
+        text-anchor: middle;
+      }
+
+      .experiment-box {
+        fill: rgba(248, 246, 239, 0.76);
+        stroke: rgba(23, 19, 16, 0.45);
+        stroke-width: 1;
+      }
+
+      .experiment-box.hot {
+        fill: rgba(166, 83, 37, 0.1);
+        stroke: var(--accent-hot);
+      }
+
+      .experiment-label {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .experiment-small {
+        font-size: 9.5px;
+        fill: rgba(23, 19, 16, 0.68);
+      }
+
+      .meter-bg {
+        stroke: rgba(23, 19, 16, 0.18);
+        stroke-width: 6;
+        stroke-linecap: round;
+      }
+
+      .meter-fill {
+        stroke: var(--olive);
+        stroke-width: 6;
+        stroke-linecap: round;
+      }
+
+      .meter-fill.hot {
+        stroke: var(--accent-hot);
+      }
+
+      .paper-table {
+        width: 100%;
+        margin: 1.4rem 0 0;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+        line-height: 1.35;
+      }
+
+      .paper-table caption {
+        margin-bottom: 0.72rem;
+        text-align: center;
+      }
+
+      .paper-table th,
+      .paper-table td {
+        padding: 0.48rem 0.58rem;
+        border-top: 1px solid rgba(23, 19, 16, 0.18);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .paper-table thead th {
+        border-top: 2px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        font-weight: 700;
+      }
+
+      .paper-table tbody tr:last-child td {
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .paper-table td:first-child,
+      .paper-table th:first-child {
+        padding-left: 0;
+      }
+
+      .paper-table td:last-child,
+      .paper-table th:last-child {
+        padding-right: 0;
+      }
+
+      .readout-list {
+        counter-reset: readout;
+        list-style: none;
+        margin: 1.25rem 0 0;
+        padding: 0;
+        border-top: 2px solid var(--ink);
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .readout-list li {
+        counter-increment: readout;
+        display: grid;
+        grid-template-columns: 2.4rem minmax(0, 1fr);
+        gap: 0.72rem;
+        padding: 0.72rem 0;
+        border-top: 1px solid rgba(23, 19, 16, 0.18);
+        font-size: 0.92rem;
+        line-height: 1.35;
+      }
+
+      .readout-list li:first-child {
+        border-top: 0;
+      }
+
+      .readout-list li::before {
+        content: "[" counter(readout) "]";
+        color: rgba(23, 19, 16, 0.72);
+        text-align: right;
+      }
+
+      .readout-list strong {
+        font-weight: 700;
+      }
+
+      .paper-references-list {
+        counter-reset: paper-reference;
+        list-style: none;
+        margin: 0;
+        padding-left: 0;
+        font-size: 0.92rem;
+        line-height: 1.35;
+        color: var(--ink);
+      }
+
+      .paper-references-list li {
+        counter-increment: paper-reference;
+        position: relative;
+        padding-left: 2.35rem;
+      }
+
+      .paper-references-list li + li {
+        margin-top: 0.45rem;
+      }
+
+      .paper-references-list li::before {
+        content: "[" counter(paper-reference) "]";
+        position: absolute;
+        left: 0;
+        width: 1.75rem;
+        text-align: right;
+      }
+
+      .paper-bib-title,
+      .paper-bib-venue {
+        font-style: italic;
+      }
+
+      .paper-diff-run {
+        transition: background-size 220ms ease, box-shadow 220ms ease;
+      }
+
+      .paper-page.lens-active .paper-section[data-lens-label]::before {
+        content: attr(data-lens-label);
+        position: absolute;
+        top: -1.7rem;
+        right: 0;
+        z-index: 2;
+        padding: 0.12rem 0.36rem;
+        border: 1px solid rgba(23, 19, 16, 0.28);
+        background: rgba(248, 246, 239, 0.92);
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1;
+        color: rgba(23, 19, 16, 0.78);
+      }
+
+      .paper-page.lens-active [data-lens-tone="origin"] .paper-diff-run {
+        background:
+          linear-gradient(
+            transparent 55%,
+            rgba(239, 149, 63, 0.58) 55%,
+            rgba(239, 149, 63, 0.58) 94%,
+            transparent 94%
+          );
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      .paper-page.lens-active [data-lens-tone="field"] .paper-diff-run,
+      .paper-page.lens-active [data-lens-tone="field"] figcaption,
+      .paper-page.lens-active [data-lens-tone="field"] .paper-table {
+        background:
+          linear-gradient(
+            transparent 56%,
+            rgba(247, 231, 49, 0.54) 56%,
+            rgba(247, 231, 49, 0.54) 94%,
+            transparent 94%
+          );
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      .paper-page.lens-active [data-lens-tone="method"] .paper-diff-run,
+      .paper-page.lens-active [data-lens-tone="method"] .experiment-figure {
+        background:
+          linear-gradient(
+            transparent 56%,
+            rgba(146, 199, 107, 0.46) 56%,
+            rgba(146, 199, 107, 0.46) 94%,
+            transparent 94%
+          );
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      .lens {
+        position: fixed;
+        top: 50%;
+        right: clamp(0.75rem, 2vw, 2rem);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+
+      .lens-toggle,
+      .lens-entry {
+        font: inherit;
+      }
+
+      .lens-toggle {
+        display: grid;
+        place-items: center;
+        width: 2.45rem;
+        height: 2.45rem;
+        padding: 0;
+        border: 1px solid rgba(23, 19, 16, 0.42);
+        border-radius: 3px;
+        background: rgba(248, 246, 239, 0.92);
+        color: var(--ink);
+        box-shadow: 0 0.6rem 1.8rem rgba(23, 19, 16, 0.12);
+        cursor: pointer;
+        pointer-events: auto;
+        transition:
+          background 180ms ease,
+          border-color 180ms ease,
+          transform 180ms ease;
+      }
+
+      .lens-toggle:hover,
+      .lens-toggle:focus-visible {
+        border-color: var(--ink);
+        transform: translateX(-0.08rem);
+      }
+
+      .lens-toggle[aria-pressed="true"] {
+        background: #15110f;
+        border-color: #15110f;
+      }
+
+      .lens-toggle-mark {
+        width: 1.08rem;
+        height: 1.08rem;
+        border: 1px solid currentColor;
+        background:
+          linear-gradient(90deg, rgba(239, 149, 63, 0.7) 0 33%, rgba(247, 231, 49, 0.75) 33% 66%, rgba(146, 199, 107, 0.65) 66% 100%);
+      }
+
+      .lens-toggle[aria-pressed="true"] .lens-toggle-mark {
+        border-color: rgba(248, 246, 239, 0.9);
+      }
+
+      .lens-panel {
+        width: 12.4rem;
+        padding: 0.72rem 0.68rem 0.76rem;
+        border: 1px solid rgba(23, 19, 16, 0.24);
+        border-radius: 4px;
+        background: rgba(248, 246, 239, 0.94);
+        box-shadow: 0 1.2rem 2.8rem rgba(23, 19, 16, 0.14);
+        pointer-events: auto;
+      }
+
+      .lens-kicker {
+        margin: 0 0 0.48rem;
+        padding: 0 0 0.45rem;
+        border-bottom: 1px solid rgba(23, 19, 16, 0.2);
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(23, 19, 16, 0.64);
+      }
+
+      .lens-entry {
+        display: grid;
+        grid-template-columns: 0.72rem minmax(0, 1fr);
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.24rem 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .lens-entry + .lens-entry {
+        margin-top: 0.28rem;
+      }
+
+      .lens-entry-title,
+      .lens-entry-note {
+        display: block;
+      }
+
+      .lens-entry-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.05;
+      }
+
+      .lens-entry-note {
+        margin-top: 0.1rem;
+        font-size: 0.68rem;
+        line-height: 1.1;
+        color: rgba(23, 19, 16, 0.62);
+      }
+
+      .lens-swatch {
+        width: 0.64rem;
+        height: 0.64rem;
+        margin-top: 0.08rem;
+        border: 1px solid rgba(23, 19, 16, 0.34);
+      }
+
+      .lens-swatch.origin {
+        background: rgba(239, 149, 63, 0.8);
+      }
+
+      .lens-swatch.field {
+        background: rgba(247, 231, 49, 0.85);
+      }
+
+      .lens-swatch.method {
+        background: rgba(146, 199, 107, 0.8);
+      }
+
+      .lens-swatch.refs {
+        background: rgba(111, 168, 220, 0.8);
+      }
+
+      .screen-reader-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .site-footer {
+        width: var(--content-width);
+        margin: 0 auto;
+        padding: 1.75rem 0 3rem;
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 0.35rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .site-footer p {
+        margin: 0;
+        max-width: 42rem;
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: rgba(23, 19, 16, 0.68);
+      }
+
+      .site-footer a {
+        color: var(--accent);
+        border-bottom: 1px solid currentColor;
+      }
+
+      @keyframes drift {
+        from {
+          transform: translate3d(-1.5%, -1%, 0) scale(1);
+        }
+        to {
+          transform: translate3d(1.5%, 1%, 0) scale(1.03);
+        }
+      }
+
+      @media (max-width: 760px) {
+        :root {
+          --content-width: min(100vw - 1.5rem, 1100px);
+          --paper-width: min(100vw - 1.4rem, 960px);
+        }
+
+        .site-header {
+          flex-direction: column;
+          align-items: flex-start;
+          padding-top: 1rem;
+        }
+
+        .site-nav {
+          gap: 1rem;
+          justify-content: flex-start;
+        }
+
+        .paper {
+          margin-top: 0.85rem;
+          padding: 1.35rem 0 3.5rem;
+          border-top-width: 4px;
+        }
+
+        .paper h1 {
+          margin-top: 0.85rem;
+          padding: 0 0.25rem 1.2rem;
+          border-bottom-width: 3px;
+          font-size: clamp(2.25rem, 13vw, 2.55rem);
+          line-height: 0.9;
+        }
+
+        .paper-authors {
+          margin-top: 2.7rem;
+          font-size: 0.82rem;
+        }
+
+        .paper-affiliation {
+          font-size: 0.82rem;
+        }
+
+        .paper-section {
+          margin-top: 3.6rem;
+        }
+
+        .paper-section h2 {
+          font-size: 1.2rem;
+        }
+
+        .paper-section p {
+          font-size: 0.82rem;
+          line-height: 1.32;
+          text-align: left;
+        }
+
+        .paper-figure,
+        .cycle-figure,
+        .experiment-figure {
+          margin-top: 1.25rem;
+        }
+
+        figcaption,
+        .paper-table caption,
+        .figure-legend {
+          display: block;
+          width: 100%;
+          max-width: none;
+          font-size: 0.82rem;
+          line-height: 1.32;
+        }
+
+        .figure-legend {
+          display: flex;
+          justify-content: flex-start;
+          padding-left: 0;
+          padding-right: 0;
+        }
+
+        .chart-panel {
+          min-height: auto;
+        }
+
+        .paper-table {
+          display: block;
+          font-size: 0.82rem;
+          line-height: 1.32;
+        }
+
+        .paper-table thead {
+          display: none;
+        }
+
+        .paper-table tbody,
+        .paper-table tr,
+        .paper-table th,
+        .paper-table td {
+          display: block;
+        }
+
+        .paper-table tbody tr {
+          padding: 0.46rem 0;
+          border-top: 1px solid rgba(23, 19, 16, 0.22);
+        }
+
+        .paper-table tbody tr:first-child {
+          border-top: 2px solid var(--ink);
+        }
+
+        .paper-table tbody tr:last-child {
+          border-bottom: 2px solid var(--ink);
+        }
+
+        .paper-table th,
+        .paper-table td {
+          width: auto;
+          min-width: 0;
+          padding: 0.16rem 0 0.16rem 6.15rem;
+          border-top: 0;
+          position: relative;
+        }
+
+        .paper-table tbody tr:last-child td {
+          border-bottom: 0;
+        }
+
+        .paper-table td:first-child,
+        .paper-table th:first-child,
+        .paper-table td:last-child,
+        .paper-table th:last-child {
+          padding-left: 6.15rem;
+          padding-right: 0;
+        }
+
+        .paper-table td::before {
+          content: attr(data-label);
+          position: absolute;
+          left: 0;
+          top: 0.16rem;
+          width: 5.35rem;
+          font-weight: 700;
+          color: rgba(23, 19, 16, 0.76);
+        }
+
+        .readout-list li {
+          grid-template-columns: 2rem minmax(0, 1fr);
+          font-size: 0.82rem;
+          line-height: 1.32;
+        }
+
+        .paper-references-list {
+          font-size: 0.82rem;
+          line-height: 1.32;
+        }
+
+        .lens {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .page-noise {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell paper-page" id="page">
+      <div class="page-noise" aria-hidden="true"></div>
+
+      <header class="site-header">
+        <a class="site-mark" href="essay.html">FossilBench</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="essay.html" aria-current="page">Essay</a>
+          <a href="deck.html">Deck</a>
+          <a href="https://github.com/akhilpandey95/fossilbench">GitHub</a>
+        </nav>
+      </header>
+
+      <main>
+        <article class="paper">
+          <p class="paper-kicker">Research note</p>
+          <h1>Does this Benchmark Become a Fossil?</h1>
+          <p class="paper-authors">Akhil Pandey Akella</p>
+          <p class="paper-affiliation">
+            FossilBench / ScienceEval / Fossils-M
+            <span>(working draft)</span>
+          </p>
+
+          <section
+            class="paper-section"
+            id="abstract"
+            aria-labelledby="abstract-heading"
+            data-lens-label="origin - project frame"
+            data-lens-tone="origin"
+          >
+            <h2 id="abstract-heading">Abstract</h2>
+            <p>
+              <span class="paper-diff-run">
+                Scientific benchmarks are usually treated as scoreboards, but
+                their longer-lived value is archival. Each benchmark fixes a task
+                world, a scoring protocol, and a period-specific belief about
+                what counts as useful scientific capability. FossilBench asks
+                whether a benchmark has stopped producing fresh measurement
+                signal and instead become a fossil: a record of what the field
+                once needed to measure.
+              </span>
+            </p>
+            <p>
+              <span class="paper-diff-run">
+                The working study narrows that question to a science-facing
+                record. Instead of asking whether a model is generally capable,
+                it asks how models move across expert reasoning, biomedical
+                question answering, relation extraction, factuality, general
+                knowledge, and scientific instruction following. The central
+                experiment is deliberately small: train on one fossil, then
+                measure the whole field.
+              </span>
+            </p>
+          </section>
+
+          <section
+            class="paper-section wide"
+            id="background"
+            aria-labelledby="background-heading"
+            data-lens-label="field - benchmark lifecycle"
+            data-lens-tone="field"
+          >
+            <h2 id="background-heading">Background</h2>
+            <p>
+              <span class="paper-diff-run">
+                A simple reading of benchmark history treats time as evidence:
+                newer models should improve on older models, and newer
+                benchmarks should repair the blind spots of older benchmarks.
+                That assumption is useful, but it is not sufficient. Benchmark
+                progress is a branching record shaped by task design, training
+                exposure, post-training objectives, prompting conventions, and
+                test-time compute.
+              </span>
+            </p>
+            <p>
+              <span class="paper-diff-run">
+                FossilBench starts from a different premise. A benchmark enters
+                the record when it makes a capability legible. It becomes a
+                fossil when strong models, training recipes, and leaderboard
+                practices have absorbed enough of its surface that the score is
+                more historical than diagnostic. The question is not whether the
+                benchmark is obsolete. The question is what kind of evidence it
+                still provides.
+              </span>
+            </p>
+
+            <figure class="cycle-figure">
+              <div class="figure-legend" aria-hidden="true">
+                <span><i class="legend-dot"></i>benchmark state</span>
+                <span><i class="legend-key"></i>measurement path</span>
+                <span><i class="legend-key hot"></i>fossilization pressure</span>
+              </div>
+              <svg
+                class="chart-panel"
+                viewBox="0 0 900 340"
+                role="img"
+                aria-labelledby="cycle-title cycle-desc"
+              >
+                <title id="cycle-title">Benchmark fossilization lifecycle</title>
+                <desc id="cycle-desc">
+                  A five-stage benchmark lifecycle from creation to successor
+                  benchmark, with fossilization pressure increasing after
+                  climbing and iteration.
+                </desc>
+                <g class="chart-grid">
+                  <line x1="82" y1="260" x2="818" y2="260"></line>
+                  <line x1="82" y1="200" x2="818" y2="200"></line>
+                  <line x1="82" y1="140" x2="818" y2="140"></line>
+                  <line x1="82" y1="80" x2="818" y2="80"></line>
+                </g>
+                <g class="chart-axis">
+                  <line x1="82" y1="44" x2="82" y2="260"></line>
+                  <line x1="82" y1="260" x2="818" y2="260"></line>
+                  <text x="55" y="263">low</text>
+                  <text x="47" y="84">high</text>
+                </g>
+                <text class="chart-title" x="450" y="28">Benchmark signal over a lifecycle</text>
+                <path class="cycle-line" d="M 122 228 C 215 196, 250 146, 306 122 S 418 96, 474 116"></path>
+                <path class="cycle-line hot" d="M 474 116 C 568 132, 636 174, 718 214 S 785 232, 810 218"></path>
+                <g>
+                  <circle class="cycle-node" cx="122" cy="228" r="22"></circle>
+                  <text class="node-label" x="122" y="232">01</text>
+                  <text class="node-label" x="122" y="292">Creation</text>
+                  <text class="node-note" x="122" y="309">new task world</text>
+                </g>
+                <g>
+                  <circle class="cycle-node" cx="306" cy="122" r="22"></circle>
+                  <text class="node-label" x="306" y="126">02</text>
+                  <text class="node-label" x="306" y="292">Climbing</text>
+                  <text class="node-note" x="306" y="309">model adaptation</text>
+                </g>
+                <g>
+                  <circle class="cycle-node hot" cx="474" cy="116" r="23"></circle>
+                  <text class="node-label" x="474" y="120">03</text>
+                  <text class="node-label" x="474" y="292">Exposure</text>
+                  <text class="node-note" x="474" y="309">surface absorbed</text>
+                </g>
+                <g>
+                  <circle class="cycle-node hot" cx="650" cy="184" r="23"></circle>
+                  <text class="node-label" x="650" y="188">04</text>
+                  <text class="node-label" x="650" y="292">Iteration</text>
+                  <text class="node-note" x="650" y="309">harder splits</text>
+                </g>
+                <g>
+                  <circle class="cycle-node" cx="810" cy="218" r="22"></circle>
+                  <text class="node-label" x="810" y="222">05</text>
+                  <text class="node-label" x="810" y="292">Successor</text>
+                  <text class="node-note" x="810" y="309">next gap</text>
+                </g>
+              </svg>
+              <figcaption>
+                <strong>Figure 1:</strong> FossilBench treats benchmark history
+                as a lifecycle. A benchmark first clarifies a measurement
+                problem, then becomes entangled with model development until its
+                score may preserve more history than signal.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section
+            class="paper-section wide"
+            id="field"
+            aria-labelledby="field-heading"
+            data-lens-label="field - Fossils-M"
+            data-lens-tone="field"
+          >
+            <h2 id="field-heading">Field</h2>
+            <p>
+              <span class="paper-diff-run">
+                The Fossils-M field is a compact science-facing record rather
+                than a universal benchmark catalog. It deliberately mixes broad
+                references with science-native tasks so that movement can be
+                interpreted as field movement, adjacent transfer, or narrow
+                dataset-specific lift.
+              </span>
+            </p>
+
+            <table class="paper-table">
+              <caption>
+                <strong>Table 1:</strong> Benchmark specimens in the working
+                FossilBench field and their role in the fossil record.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Specimen</th>
+                  <th scope="col">Entered</th>
+                  <th scope="col">Measurement surface</th>
+                  <th scope="col">Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Specimen">BioASQ</td>
+                  <td data-label="Entered">2015</td>
+                  <td data-label="Surface">Biomedical QA</td>
+                  <td data-label="Role">Early biomedical question-answering record</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">SciERC</td>
+                  <td data-label="Entered">Oct 2018</td>
+                  <td data-label="Surface">Entities and relations</td>
+                  <td data-label="Role">Scientific information extraction</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">PubMedQA</td>
+                  <td data-label="Entered">Nov 2019</td>
+                  <td data-label="Surface">Abstract-grounded QA</td>
+                  <td data-label="Role">Biomedical evidence reading</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">MMLU</td>
+                  <td data-label="Entered">Sep 2020</td>
+                  <td data-label="Surface">General multitask knowledge</td>
+                  <td data-label="Role">Broad reference fossil</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">BioRED</td>
+                  <td data-label="Entered">Apr 2022</td>
+                  <td data-label="Surface">Document-level relations</td>
+                  <td data-label="Role">Biomedical relation extraction</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">GPQA</td>
+                  <td data-label="Entered">Nov 2023</td>
+                  <td data-label="Surface">Expert multiple choice</td>
+                  <td data-label="Role">Science-native graduate QA</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">SciRIFF</td>
+                  <td data-label="Entered">Jun 2024</td>
+                  <td data-label="Surface">Scientific instruction following</td>
+                  <td data-label="Role">First training fossil candidate</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">SimpleQA</td>
+                  <td data-label="Entered">Nov 2024</td>
+                  <td data-label="Surface">Short factual answers</td>
+                  <td data-label="Role">General factuality reference</td>
+                </tr>
+                <tr>
+                  <td data-label="Specimen">FrontierScience</td>
+                  <td data-label="Entered">Jan 2026</td>
+                  <td data-label="Surface">Expert science reasoning</td>
+                  <td data-label="Role">Frontier problem-solving record</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section
+            class="paper-section wide"
+            id="experiment"
+            aria-labelledby="experiment-heading"
+            data-lens-label="method - one-fossil intervention"
+            data-lens-tone="method"
+          >
+            <h2 id="experiment-heading">Experiment</h2>
+            <p>
+              <span class="paper-diff-run">
+                The experiment is built to separate memorization from transfer.
+                A small model is measured across the Fossils-M field, trained on
+                one fossil, and then measured across the same field again. If
+                the source fossil improves but adjacent fossils do not move, the
+                result is narrow. If adjacent science tasks move, the training
+                fossil may be predictive. If the whole field moves, the
+                benchmark may expose a broader training direction.
+              </span>
+            </p>
+
+            <figure class="experiment-figure">
+              <div class="figure-legend" aria-hidden="true">
+                <span><i class="legend-key olive"></i>pre-intervention score</span>
+                <span><i class="legend-key hot"></i>post-intervention score</span>
+                <span><i class="legend-dot"></i>field evaluation</span>
+              </div>
+              <svg
+                class="chart-panel"
+                viewBox="0 0 900 360"
+                role="img"
+                aria-labelledby="experiment-title experiment-desc"
+              >
+                <title id="experiment-title">One-fossil training intervention</title>
+                <desc id="experiment-desc">
+                  The experiment measures a small model before training, trains
+                  on a single fossil such as SciRIFF, then measures the model
+                  against the full Fossils-M field.
+                </desc>
+                <rect class="experiment-box" x="48" y="66" width="238" height="220" rx="3"></rect>
+                <rect class="experiment-box hot" x="332" y="92" width="236" height="168" rx="3"></rect>
+                <rect class="experiment-box" x="614" y="66" width="238" height="220" rx="3"></rect>
+
+                <path class="experiment-line" d="M 286 176 H 332"></path>
+                <path class="experiment-line hot" d="M 568 176 H 614"></path>
+
+                <text class="experiment-label" x="72" y="96">Small model</text>
+                <text class="experiment-small" x="72" y="116">before explicit fossil training</text>
+                <text class="experiment-label" x="356" y="125">Train on one fossil</text>
+                <text class="experiment-small" x="356" y="145">start with SciRIFF, then repeat controls</text>
+                <text class="experiment-label" x="638" y="96">Full field readout</text>
+                <text class="experiment-small" x="638" y="116">measure every Fossils-M specimen again</text>
+
+                <g>
+                  <text class="experiment-small" x="72" y="157">SciRIFF</text>
+                  <line class="meter-bg" x1="130" y1="153" x2="250" y2="153"></line>
+                  <line class="meter-fill" x1="130" y1="153" x2="176" y2="153"></line>
+                  <text class="experiment-small" x="72" y="190">BioQA</text>
+                  <line class="meter-bg" x1="130" y1="186" x2="250" y2="186"></line>
+                  <line class="meter-fill" x1="130" y1="186" x2="166" y2="186"></line>
+                  <text class="experiment-small" x="72" y="223">Relations</text>
+                  <line class="meter-bg" x1="130" y1="219" x2="250" y2="219"></line>
+                  <line class="meter-fill" x1="130" y1="219" x2="160" y2="219"></line>
+                </g>
+
+                <g>
+                  <text class="experiment-small" x="356" y="181">single-fossil data</text>
+                  <text class="experiment-label" x="356" y="208">SciRIFF</text>
+                  <text class="experiment-small" x="356" y="229">scientific instruction following</text>
+                </g>
+
+                <g>
+                  <text class="experiment-small" x="638" y="157">SciRIFF</text>
+                  <line class="meter-bg" x1="702" y1="153" x2="816" y2="153"></line>
+                  <line class="meter-fill hot" x1="702" y1="153" x2="782" y2="153"></line>
+                  <text class="experiment-small" x="638" y="190">BioQA</text>
+                  <line class="meter-bg" x1="702" y1="186" x2="816" y2="186"></line>
+                  <line class="meter-fill hot" x1="702" y1="186" x2="752" y2="186"></line>
+                  <text class="experiment-small" x="638" y="223">Relations</text>
+                  <line class="meter-bg" x1="702" y1="219" x2="816" y2="219"></line>
+                  <line class="meter-fill hot" x1="702" y1="219" x2="735" y2="219"></line>
+                </g>
+              </svg>
+              <figcaption>
+                <strong>Figure 2:</strong> The study design keeps the fossil
+                intervention local and the readout broad. The schematic bars
+                show intended comparison structure, not completed results.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section
+            class="paper-section"
+            id="readout"
+            aria-labelledby="readout-heading"
+            data-lens-label="method - acceptance gates"
+            data-lens-tone="method"
+          >
+            <h2 id="readout-heading">Readout</h2>
+            <p>
+              <span class="paper-diff-run">
+                A useful fossilization result needs gates that keep story and
+                evidence separate. The project should report not only whether a
+                score rises, but whether the rise is localized, adjacent, or
+                field-wide.
+              </span>
+            </p>
+            <ol class="readout-list">
+              <li>
+                <span><strong>Benchmark spec.</strong> Define task, split,
+                metric, scoring rule, and contamination assumptions before any
+                intervention.</span>
+              </li>
+              <li>
+                <span><strong>Small-model baseline.</strong> Record pre-training
+                and post-training scores across the full field.</span>
+              </li>
+              <li>
+                <span><strong>One-fossil intervention.</strong> Train on SciRIFF
+                first, then repeat with other fossils as controls.</span>
+              </li>
+              <li>
+                <span><strong>Field evaluation.</strong> Measure every Fossils-M
+                task after each intervention, not only the source fossil.</span>
+              </li>
+              <li>
+                <span><strong>Fossilization judgment.</strong> Label each result
+                as dataset-specific lift, adjacent transfer, broad field
+                movement, or no fresh signal.</span>
+              </li>
+            </ol>
+          </section>
+
+          <section
+            class="paper-section"
+            id="references"
+            aria-labelledby="references-heading"
+            data-lens-label="refs - benchmark lineage"
+            data-lens-tone="refs"
+          >
+            <h2 id="references-heading">References</h2>
+            <ol class="paper-references-list">
+              <li>
+                George Tsatsaronis, Georgios Balikas, Prodromos Malakasiotis,
+                Ioannis Partalas, Matthias Zschunke, Michael R. Alvers, Dirk
+                Weissenborn, Anastasia Krithara, Sergios Petridis, Dimitris
+                Polychronopoulos, Yannis Almirantis, John Pavlopoulos, Nicolas
+                Baskiotis, Patrick Gallinari, Thierry Artieres, Axel-Cyrille
+                Ngonga Ngomo, Norman Heino, Eric Gaussier, Liliana
+                Barrio-Alvers, Michael Schroeder, Ion Androutsopoulos, and
+                Georgios Paliouras. <span class="paper-bib-title">An overview
+                of the BIOASQ large-scale biomedical semantic indexing and
+                question answering competition.</span>
+                <span class="paper-bib-venue">BMC Bioinformatics</span>,
+                16:138, 2015.
+              </li>
+              <li>
+                Yi Luan, Luheng He, Mari Ostendorf, and Hannaneh Hajishirzi.
+                <span class="paper-bib-title">Multi-task identification of
+                entities, relations, and coreference for scientific knowledge
+                graph construction.</span> In
+                <span class="paper-bib-venue">Proceedings of EMNLP</span>,
+                2018.
+              </li>
+              <li>
+                Qiao Jin, Bhuwan Dhingra, Zhengping Liu, William W. Cohen, and
+                Xinghua Lu. <span class="paper-bib-title">PubMedQA: A dataset
+                for biomedical research question answering.</span> In
+                <span class="paper-bib-venue">Proceedings of EMNLP-IJCNLP</span>,
+                pages 2567-2577, 2019.
+              </li>
+              <li>
+                Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas
+                Mazeika, Dawn Song, and Jacob Steinhardt.
+                <span class="paper-bib-title">Measuring massive multitask
+                language understanding.</span> In
+                <span class="paper-bib-venue">International Conference on
+                Learning Representations</span>, 2021.
+              </li>
+              <li>
+                Ling Luo, Po-Ting Lai, Chih-Hsuan Wei, Cecilia N. Arighi, and
+                Zhiyong Lu. <span class="paper-bib-title">BioRED: A rich
+                biomedical relation extraction dataset.</span>
+                <span class="paper-bib-venue">Briefings in Bioinformatics</span>,
+                23(5):bbac282, 2022.
+              </li>
+              <li>
+                David Rein, Betty Li Hou, Asa Cooper Stickland, Jackson Petty,
+                Richard Yuanzhe Pang, Julien Dirani, Julian Michael, and
+                Samuel R. Bowman. <span class="paper-bib-title">GPQA: A
+                graduate-level Google-proof Q&amp;A benchmark.</span>
+                arXiv preprint arXiv:2311.12022, 2023.
+              </li>
+              <li>
+                David Wadden, Kejian Shi, Jacob Morrison, Alan Li, Aakanksha
+                Naik, Shruti Singh, Nitzan Barzilay, Kyle Lo, Tom Hope, Luca
+                Soldaini, Shannon Zejiang Shen, Doug Downey, Hannaneh
+                Hajishirzi, and Arman Cohan. <span class="paper-bib-title">SciRIFF:
+                A resource to enhance language model instruction-following over
+                scientific literature.</span> In
+                <span class="paper-bib-venue">Proceedings of EMNLP</span>,
+                pages 6072-6109, 2025.
+              </li>
+            </ol>
+          </section>
+        </article>
+      </main>
+
+      <aside class="lens" aria-label="Essay fossil lens">
+        <button
+          class="lens-toggle"
+          id="lensToggle"
+          type="button"
+          aria-pressed="false"
+          aria-controls="lensPanel"
+        >
+          <span class="lens-toggle-mark" aria-hidden="true"></span>
+          <span class="screen-reader-only">Toggle essay fossil lens</span>
+        </button>
+        <div class="lens-panel" id="lensPanel" hidden>
+          <p class="lens-kicker">Fossil lens</p>
+          <button class="lens-entry" type="button" data-target="abstract-heading">
+            <span class="lens-swatch origin" aria-hidden="true"></span>
+            <span>
+              <span class="lens-entry-title">Origin</span>
+              <span class="lens-entry-note">Project frame</span>
+            </span>
+          </button>
+          <button class="lens-entry" type="button" data-target="background-heading">
+            <span class="lens-swatch field" aria-hidden="true"></span>
+            <span>
+              <span class="lens-entry-title">Lifecycle</span>
+              <span class="lens-entry-note">Signal decay</span>
+            </span>
+          </button>
+          <button class="lens-entry" type="button" data-target="field-heading">
+            <span class="lens-swatch field" aria-hidden="true"></span>
+            <span>
+              <span class="lens-entry-title">Field</span>
+              <span class="lens-entry-note">Fossils-M</span>
+            </span>
+          </button>
+          <button class="lens-entry" type="button" data-target="experiment-heading">
+            <span class="lens-swatch method" aria-hidden="true"></span>
+            <span>
+              <span class="lens-entry-title">Method</span>
+              <span class="lens-entry-note">One fossil</span>
+            </span>
+          </button>
+          <button class="lens-entry" type="button" data-target="references-heading">
+            <span class="lens-swatch refs" aria-hidden="true"></span>
+            <span>
+              <span class="lens-entry-title">Refs</span>
+              <span class="lens-entry-note">Lineage</span>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      <footer class="site-footer">
+        <p>
+          FossilBench asks whether scientific benchmarks remain active
+          measurement instruments or become records of prior evaluation needs.
+        </p>
+        <p>
+          View the companion <a href="deck.html">research deck</a> or the
+          <a href="https://github.com/akhilpandey95/fossilbench">GitHub project</a>.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var page = document.getElementById("page");
+        var toggle = document.getElementById("lensToggle");
+        var panel = document.getElementById("lensPanel");
+        var entries = Array.prototype.slice.call(document.querySelectorAll(".lens-entry"));
+
+        function setLens(active) {
+          toggle.setAttribute("aria-pressed", active ? "true" : "false");
+          panel.hidden = !active;
+          page.classList.toggle("lens-active", active);
+        }
+
+        toggle.addEventListener("click", function () {
+          setLens(toggle.getAttribute("aria-pressed") !== "true");
+        });
+
+        entries.forEach(function (entry) {
+          entry.addEventListener("click", function () {
+            var target = document.getElementById(entry.getAttribute("data-target"));
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

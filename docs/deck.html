@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Benchmarks are Fossils - FossilBench</title>
+<style>
+  :root {
+    --ivory: #FAF9F5;
+    --white: #FFFFFF;
+    --slate: #141413;
+    --clay: #D97757;
+    --clay-dark: #B85C3E;
+    --oat: #E3DACC;
+    --olive: #788C5D;
+    --gray-50: #F0EEE6;
+    --gray-100: #E6E3DA;
+    --gray-200: #D1CFC5;
+    --gray-500: #87867F;
+    --gray-700: #3D3D3A;
+    --serif: ui-serif, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--ivory);
+    color: var(--slate);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  .slide {
+    min-height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 42px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    position: relative;
+  }
+
+  .slide-inner {
+    width: min(100%, 1080px);
+    display: grid;
+    gap: 30px;
+  }
+
+  .slide.narrow .slide-inner {
+    width: min(100%, 860px);
+  }
+
+  .slide.invert {
+    background: var(--slate);
+    color: var(--ivory);
+  }
+
+  .slide.invert .eyebrow,
+  .slide.invert .meta,
+  .slide.invert .quiet,
+  .slide.invert .slide-note {
+    color: var(--gray-200);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--gray-500);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  h1 {
+    max-width: 820px;
+    font-size: 62px;
+    line-height: 1.05;
+  }
+
+  h2 {
+    max-width: 880px;
+    font-size: 44px;
+    line-height: 1.12;
+  }
+
+  h3 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .lede {
+    max-width: 720px;
+    color: var(--gray-700);
+    font-size: 18px;
+    line-height: 1.58;
+  }
+
+  .invert .lede {
+    color: var(--gray-100);
+  }
+
+  .meta,
+  .slide-note {
+    color: var(--gray-500);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .quiet {
+    color: var(--gray-700);
+  }
+
+  .title-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 54px;
+    align-items: center;
+  }
+
+  .title-copy {
+    display: grid;
+    gap: 24px;
+  }
+
+  .byline {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .visual-shell {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    background: var(--white);
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(20, 20, 19, .06);
+  }
+
+  .invert .visual-shell {
+    background: rgba(250, 249, 245, .04);
+    border-color: rgba(250, 249, 245, .24);
+  }
+
+  .fossil-stack {
+    display: grid;
+    gap: 10px;
+  }
+
+  .stratum {
+    min-height: 46px;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    background: var(--gray-50);
+  }
+
+  .stratum .year {
+    color: var(--gray-500);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .stratum .label {
+    font-family: var(--serif);
+    font-size: 18px;
+  }
+
+  .stratum.hot {
+    border-color: var(--clay);
+    background: rgba(217, 119, 87, .08);
+  }
+
+  .thesis-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .thesis-card,
+  .bench-card,
+  .question-card,
+  .gate-card {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    background: var(--white);
+    padding: 20px;
+  }
+
+  .thesis-card {
+    display: grid;
+    gap: 14px;
+    min-height: 222px;
+  }
+
+  .thesis-card svg {
+    width: 92px;
+    height: 72px;
+  }
+
+  .panel-label {
+    color: var(--gray-500);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .panel-text {
+    color: var(--gray-700);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .cycle {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .cycle-step {
+    min-height: 158px;
+    display: grid;
+    align-content: space-between;
+    gap: 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    background: var(--white);
+    padding: 18px;
+    position: relative;
+  }
+
+  .cycle-step:not(:last-child)::after {
+    content: "";
+    width: 22px;
+    height: 1.5px;
+    position: absolute;
+    top: 50%;
+    right: -18px;
+    background: var(--clay);
+  }
+
+  .cycle-num {
+    color: var(--clay-dark);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .cycle-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.18;
+  }
+
+  .cycle-copy {
+    color: var(--gray-700);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .bench-field {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .bench-card {
+    min-height: 138px;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 17px;
+  }
+
+  .bench-card strong {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .bench-card span {
+    color: var(--gray-700);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .bench-card.focus {
+    border-color: var(--clay);
+    background: rgba(217, 119, 87, .08);
+  }
+
+  .burial-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .layers {
+    display: grid;
+    gap: 10px;
+  }
+
+  .layer {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+    align-items: center;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    background: var(--white);
+    padding: 16px;
+  }
+
+  .layer.buried {
+    border-color: var(--clay);
+    background: rgba(217, 119, 87, .08);
+  }
+
+  .layer-name {
+    font-family: var(--serif);
+    font-size: 21px;
+  }
+
+  .layer-copy {
+    color: var(--gray-700);
+    font-size: 13px;
+    line-height: 1.48;
+  }
+
+  .callout {
+    display: grid;
+    align-content: center;
+    gap: 14px;
+    border-left: 3px solid var(--clay);
+    background: var(--gray-50);
+    padding: 24px;
+  }
+
+  .callout strong {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .callout p {
+    color: var(--gray-700);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .experiment {
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .model-box,
+  .delta-box {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    background: var(--white);
+    padding: 22px;
+  }
+
+  .model-box {
+    display: grid;
+    gap: 18px;
+  }
+
+  .model-title {
+    font-family: var(--serif);
+    font-size: 26px;
+  }
+
+  .meter {
+    display: grid;
+    gap: 8px;
+  }
+
+  .meter-row {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    gap: 10px;
+    align-items: center;
+    color: var(--gray-700);
+    font-size: 12px;
+  }
+
+  .track {
+    display: block;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--gray-100);
+    overflow: hidden;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--olive);
+  }
+
+  .fill.clay {
+    background: var(--clay);
+  }
+
+  .train-box {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    text-align: center;
+    color: var(--gray-700);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .train-box svg {
+    width: 170px;
+    height: 92px;
+  }
+
+  .delta-box {
+    display: grid;
+    gap: 12px;
+  }
+
+  .delta-row {
+    display: grid;
+    grid-template-columns: 1fr 54px;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .delta-row .value {
+    color: var(--clay-dark);
+    font-family: var(--mono);
+    text-align: right;
+  }
+
+  .matrix {
+    display: grid;
+    grid-template-columns: 220px repeat(3, minmax(0, 1fr));
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  .matrix > div {
+    min-height: 72px;
+    display: grid;
+    align-items: center;
+    padding: 14px;
+    border-right: 1px solid var(--gray-200);
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .matrix > div:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .matrix > div:nth-last-child(-n+4) {
+    border-bottom: 0;
+  }
+
+  .matrix-head {
+    background: var(--gray-50);
+    color: var(--gray-500);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .matrix-label {
+    font-family: var(--serif);
+    font-size: 18px;
+  }
+
+  .status-pill {
+    width: max-content;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    padding: 7px 10px;
+    color: var(--gray-700);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .status-pill.clay {
+    border-color: var(--clay);
+    color: var(--clay-dark);
+    background: rgba(217, 119, 87, .08);
+  }
+
+  .status-pill.olive {
+    border-color: var(--olive);
+    color: var(--olive);
+    background: rgba(120, 140, 93, .08);
+  }
+
+  .predictor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .predictor {
+    min-height: 176px;
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    border: 1.5px solid rgba(250, 249, 245, .24);
+    border-radius: 10px;
+    background: rgba(250, 249, 245, .04);
+    padding: 18px;
+  }
+
+  .predictor .mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--clay);
+    border-radius: 50%;
+    color: var(--clay);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .predictor strong {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.18;
+  }
+
+  .predictor span {
+    color: var(--gray-200);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .question-card {
+    min-height: 280px;
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+
+  .question-card .num {
+    color: var(--clay-dark);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .question-card p {
+    font-family: var(--serif);
+    font-size: 30px;
+    line-height: 1.24;
+  }
+
+  .gates {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .gate-card {
+    min-height: 150px;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 17px;
+  }
+
+  .gate-card .num {
+    color: var(--olive);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .gate-card strong {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .gate-card span {
+    color: var(--gray-700);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .repo-status {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .status-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .status-list li {
+    display: grid;
+    grid-template-columns: 10px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    color: var(--gray-700);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .status-list li::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--clay);
+    transform: translateY(-1px);
+  }
+
+  .status-list.ready li::before {
+    background: var(--olive);
+  }
+
+  .footer-controls {
+    position: fixed;
+    right: 24px;
+    bottom: 20px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gray-500);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .copy-button {
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--slate);
+    cursor: pointer;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .copy-button.copied {
+    border-color: var(--olive);
+    background: rgba(120, 140, 93, .12);
+    color: var(--olive);
+  }
+
+  .progress {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 19;
+    background: transparent;
+  }
+
+  .progress span {
+    display: block;
+    width: 10%;
+    height: 100%;
+    background: var(--clay);
+    transition: width .18s ease;
+  }
+
+  @media (max-width: 940px) {
+    .slide {
+      padding: 44px 24px;
+    }
+
+    h1 {
+      font-size: 48px;
+    }
+
+    h2 {
+      font-size: 36px;
+    }
+
+    .title-grid,
+    .burial-map,
+    .experiment,
+    .repo-status {
+      grid-template-columns: 1fr;
+    }
+
+    .title-grid {
+      gap: 24px;
+    }
+
+    .visual-shell.title-fossil {
+      max-width: 420px;
+    }
+
+    .thesis-grid,
+    .bench-field,
+    .predictor-grid,
+    .questions,
+    .gates {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cycle {
+      grid-template-columns: 1fr;
+    }
+
+    .cycle-step:not(:last-child)::after {
+      display: none;
+    }
+
+    .matrix {
+      grid-template-columns: 170px repeat(3, minmax(150px, 1fr));
+      overflow-x: auto;
+    }
+
+    .train-box {
+      min-height: 108px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body {
+      scroll-snap-type: none;
+    }
+
+    .slide {
+      min-height: auto;
+      padding: 48px 18px 72px;
+    }
+
+    .slide-inner {
+      gap: 22px;
+    }
+
+    h1 {
+      font-size: 38px;
+    }
+
+    h2 {
+      font-size: 30px;
+    }
+
+    .lede {
+      font-size: 16px;
+    }
+
+    .thesis-grid,
+    .bench-field,
+    .predictor-grid,
+    .questions,
+    .gates {
+      grid-template-columns: 1fr;
+    }
+
+    .layer {
+      grid-template-columns: 1fr;
+    }
+
+    .matrix {
+      display: block;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
+    .matrix > div {
+      border: 1px solid var(--gray-200);
+      border-bottom: 0;
+      background: var(--white);
+    }
+
+    .matrix > div:nth-child(4n) {
+      border-right: 1px solid var(--gray-200);
+    }
+
+    .matrix > div:nth-last-child(-n+4) {
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .matrix-head:first-child,
+    .matrix-head:nth-child(2),
+    .matrix-head:nth-child(3),
+    .matrix-head:nth-child(4) {
+      display: none;
+    }
+
+    .footer-controls {
+      right: 14px;
+      bottom: 14px;
+    }
+
+    .copy-button {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <section class="slide title-slide" id="s1">
+    <div class="slide-inner title-grid">
+      <div class="title-copy">
+        <p class="eyebrow">FossilBench / ScienceEval / Fossils-M</p>
+        <h1>Benchmarks are Fossils</h1>
+        <p class="lede">
+          Scientific benchmarks are not isolated scores. They are archived task worlds:
+          a protocol, a measurement surface, and an assumption about what counted as
+          scientific capability when the benchmark was made.
+        </p>
+        <div class="byline meta">
+          <span>Akhil Pandey Akella</span>
+          <span>AllSci Corp, Sunwater Capital - aakella@allsci.com</span>
+        </div>
+      </div>
+      <div class="visual-shell title-fossil" aria-label="A layered fossil record of scientific benchmarks">
+        <div class="fossil-stack">
+          <div class="stratum"><span class="year">older</span><span class="label">MMLU</span></div>
+          <div class="stratum"><span class="year">bio</span><span class="label">PubMedQA</span></div>
+          <div class="stratum"><span class="year">expert</span><span class="label">GPQA</span></div>
+          <div class="stratum hot"><span class="year">current</span><span class="label">SciRIFF</span></div>
+          <div class="stratum"><span class="year">frontier</span><span class="label">FrontierScience</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s2">
+    <div class="slide-inner">
+      <p class="eyebrow">Main claim</p>
+      <h2>A benchmark preserves more than a score.</h2>
+      <div class="thesis-grid">
+        <div class="thesis-card">
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <rect x="12" y="20" width="96" height="50" rx="8" fill="#F0EEE6" stroke="#D1CFC5" stroke-width="2"/>
+            <circle cx="38" cy="45" r="10" fill="none" stroke="#D97757" stroke-width="2"/>
+            <path d="M56 52 L78 34 L92 49" fill="none" stroke="#788C5D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="panel-label">Task world</div>
+            <h3>What the model is asked to inhabit.</h3>
+          </div>
+          <p class="panel-text">Expert QA, biomedical abstracts, relation extraction, factual short answers, or instruction following.</p>
+        </div>
+        <div class="thesis-card">
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M22 66 L22 24 L98 24 L98 66 Z" fill="#F0EEE6" stroke="#D1CFC5" stroke-width="2"/>
+            <path d="M34 56 L48 44 L62 50 L84 32" fill="none" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="84" cy="32" r="4" fill="#141413"/>
+          </svg>
+          <div>
+            <div class="panel-label">Protocol</div>
+            <h3>How capability gets measured.</h3>
+          </div>
+          <p class="panel-text">Multiple choice, extractive answer, human grading, automatic scoring, or structured prediction.</p>
+        </div>
+        <div class="thesis-card">
+          <svg viewBox="0 0 120 90" aria-hidden="true">
+            <rect x="20" y="22" width="80" height="46" rx="23" fill="#F0EEE6" stroke="#D1CFC5" stroke-width="2"/>
+            <path d="M36 45 H84" stroke="#D97757" stroke-width="2" stroke-linecap="round"/>
+            <path d="M72 33 L84 45 L72 57" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="panel-label">Assumption</div>
+            <h3>What counted as science capability.</h3>
+          </div>
+          <p class="panel-text">Every benchmark encodes a period-specific belief about useful scientific model behavior.</p>
+        </div>
+      </div>
+      <p class="slide-note">FossilBench reads benchmarks as archival records first, leaderboards second.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="s3">
+    <div class="slide-inner">
+      <p class="eyebrow">Benchmark lifecycle</p>
+      <h2>Popular benchmarks move through a predictable cycle.</h2>
+      <div class="cycle">
+        <div class="cycle-step">
+          <span class="cycle-num">01</span>
+          <div class="cycle-title">Creation</div>
+          <p class="cycle-copy">A new task world makes a capability legible.</p>
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">02</span>
+          <div class="cycle-title">Initial scores</div>
+          <p class="cycle-copy">Models are compared and broad claims attach to deltas.</p>
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">03</span>
+          <div class="cycle-title">Climbing</div>
+          <p class="cycle-copy">Training, prompting, and post-training adapt to the target.</p>
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">04</span>
+          <div class="cycle-title">Iteration</div>
+          <p class="cycle-copy">Versions, harder splits, and stricter rubrics appear.</p>
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">05</span>
+          <div class="cycle-title">Successor</div>
+          <p class="cycle-copy">An adjacent benchmark arrives to expose the next gap.</p>
+        </div>
+      </div>
+      <p class="slide-note">The fossil question asks when this cycle stops producing fresh measurement signal.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="s4">
+    <div class="slide-inner">
+      <p class="eyebrow">Fossils-M field</p>
+      <h2>The study narrows to a science-facing benchmark record.</h2>
+      <div class="bench-field">
+        <div class="bench-card"><strong>FrontierScience</strong><span>Frontier expert scientific reasoning.</span></div>
+        <div class="bench-card"><strong>GPQA</strong><span>Graduate-level, difficult expert question answering.</span></div>
+        <div class="bench-card"><strong>PubMedQA</strong><span>Biomedical question answering over PubMed-style evidence.</span></div>
+        <div class="bench-card"><strong>BioASQ</strong><span>Biomedical QA and information need resolution.</span></div>
+        <div class="bench-card"><strong>BioRED</strong><span>Biomedical entity and relation extraction.</span></div>
+        <div class="bench-card"><strong>SciERC</strong><span>Scientific entities, relations, and discourse structure.</span></div>
+        <div class="bench-card"><strong>MMLU</strong><span>General multitask knowledge, including science domains.</span></div>
+        <div class="bench-card"><strong>SimpleQA</strong><span>Short-form factuality and answer precision.</span></div>
+        <div class="bench-card focus"><strong>SciRIFF</strong><span>Scientific instruction following as the first training fossil.</span></div>
+      </div>
+      <p class="slide-note">The goal is not broad model capability. The goal is movement across this field.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="s5">
+    <div class="slide-inner">
+      <p class="eyebrow">Hidden variable</p>
+      <h2>Benchmark-adjacent tokens may already be buried in the training distribution.</h2>
+      <div class="burial-map">
+        <div class="layers">
+          <div class="layer">
+            <div class="layer-name">Pre-training</div>
+            <p class="layer-copy">The model may have absorbed papers, tasks, examples, leaderboard talk, and answer patterns.</p>
+          </div>
+          <div class="layer buried">
+            <div class="layer-name">Mid/post-training</div>
+            <p class="layer-copy">Instruction tuning, preference tuning, and domain mixtures can amplify benchmark-adjacent behavior.</p>
+          </div>
+          <div class="layer">
+            <div class="layer-name">Test-time compute</div>
+            <p class="layer-copy">Reasoning traces, sampling, tools, and scaffolds can change the measured capability surface.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>The score is downstream of more than the benchmark.</strong>
+          <p>For commercial frontier models, these layers are hard to inspect. FossilBench makes the question smaller by using small models and explicit fossil training interventions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s6">
+    <div class="slide-inner">
+      <p class="eyebrow">Central experiment</p>
+      <h2>Train on one fossil, then measure the whole field.</h2>
+      <div class="experiment">
+        <div class="model-box">
+          <div class="model-title">Small model before post-training</div>
+          <div class="meter">
+            <div class="meter-row"><span>SciRIFF</span><span class="track"><span class="fill" style="width:34%"></span></span></div>
+            <div class="meter-row"><span>BioQA</span><span class="track"><span class="fill" style="width:28%"></span></span></div>
+            <div class="meter-row"><span>Factuality</span><span class="track"><span class="fill" style="width:31%"></span></span></div>
+            <div class="meter-row"><span>Relations</span><span class="track"><span class="fill" style="width:26%"></span></span></div>
+          </div>
+        </div>
+        <div class="train-box">
+          <svg viewBox="0 0 190 100" aria-hidden="true">
+            <path d="M14 50 H156" stroke="#D97757" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M142 35 L158 50 L142 65" fill="none" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="38" y="26" width="82" height="48" rx="8" fill="#F0EEE6" stroke="#D1CFC5" stroke-width="2"/>
+            <text x="79" y="55" text-anchor="middle" fill="#141413" font-family="ui-monospace, Menlo, monospace" font-size="12">SciRIFF</text>
+          </svg>
+          <span>single-fossil training intervention</span>
+        </div>
+        <div class="model-box">
+          <div class="model-title">After explicit fossil training</div>
+          <div class="meter">
+            <div class="meter-row"><span>SciRIFF</span><span class="track"><span class="fill clay" style="width:68%"></span></span></div>
+            <div class="meter-row"><span>BioQA</span><span class="track"><span class="fill clay" style="width:42%"></span></span></div>
+            <div class="meter-row"><span>Factuality</span><span class="track"><span class="fill clay" style="width:38%"></span></span></div>
+            <div class="meter-row"><span>Relations</span><span class="track"><span class="fill clay" style="width:30%"></span></span></div>
+          </div>
+        </div>
+      </div>
+      <p class="slide-note">Bars are schematic: the deck marks the intended measurement design, not completed results.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="s7">
+    <div class="slide-inner">
+      <p class="eyebrow">Interpretation</p>
+      <h2>A gain only matters if we can say what kind of gain it is.</h2>
+      <div class="matrix">
+        <div class="matrix-head">Training fossil</div>
+        <div class="matrix-head">Same-dataset lift</div>
+        <div class="matrix-head">Adjacent-field movement</div>
+        <div class="matrix-head">Broad fossil movement</div>
+        <div class="matrix-label">SciRIFF</div>
+        <div><span class="status-pill clay">expected signal</span></div>
+        <div><span class="status-pill">open question</span></div>
+        <div><span class="status-pill">open question</span></div>
+        <div class="matrix-label">Any one fossil</div>
+        <div><span class="status-pill">dataset-specific?</span></div>
+        <div><span class="status-pill olive">predictor candidate</span></div>
+        <div><span class="status-pill">needs controls</span></div>
+        <div class="matrix-label">Held-out fossils</div>
+        <div><span class="status-pill">specificity check</span></div>
+        <div><span class="status-pill">transfer map</span></div>
+        <div><span class="status-pill olive">field-level answer</span></div>
+      </div>
+      <p class="slide-note">The core distinction: dataset memorization, skill transfer, or benchmark-record movement.</p>
+    </div>
+  </section>
+
+  <section class="slide invert" id="s8">
+    <div class="slide-inner">
+      <p class="eyebrow">Predictors</p>
+      <h2>What might tell us a benchmark is becoming a fossil?</h2>
+      <div class="predictor-grid">
+        <div class="predictor">
+          <span class="mark">A</span>
+          <strong>Saturation shape</strong>
+          <span>Scores compress near the top while qualitative failures persist elsewhere.</span>
+        </div>
+        <div class="predictor">
+          <span class="mark">B</span>
+          <strong>Training adjacency</strong>
+          <span>Task wording, examples, or answer formats become common in model-facing corpora.</span>
+        </div>
+        <div class="predictor">
+          <span class="mark">C</span>
+          <strong>Protocol brittleness</strong>
+          <span>Small prompt, rubric, or scaffold changes cause outsized rank shifts.</span>
+        </div>
+        <div class="predictor">
+          <span class="mark">D</span>
+          <strong>Cross-field mismatch</strong>
+          <span>One benchmark rises without corresponding movement on adjacent scientific tasks.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide narrow" id="s9">
+    <div class="slide-inner">
+      <p class="eyebrow">Research questions</p>
+      <h2>Two questions drive the project.</h2>
+      <div class="questions">
+        <div class="question-card">
+          <span class="num">RQ1</span>
+          <p>Can we identify when a benchmark will become a fossil as model capability increases?</p>
+        </div>
+        <div class="question-card">
+          <span class="num">RQ2</span>
+          <p>Are there scientific benchmarks that predict fossilization across the benchmark record?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s10">
+    <div class="slide-inner">
+      <p class="eyebrow">What makes the result useful</p>
+      <h2>The project needs gates that separate story from evidence.</h2>
+      <div class="gates">
+        <div class="gate-card"><span class="num">01</span><strong>Benchmark spec</strong><span>Define task, metric, split, scoring, and contamination assumptions.</span></div>
+        <div class="gate-card"><span class="num">02</span><strong>Small-model baseline</strong><span>Record pre-training and post-training scores before any fossil intervention.</span></div>
+        <div class="gate-card"><span class="num">03</span><strong>One-fossil intervention</strong><span>Train on SciRIFF first, then repeat with other fossils as controls.</span></div>
+        <div class="gate-card"><span class="num">04</span><strong>Field evaluation</strong><span>Measure all Fossils-M tasks after each intervention, not only the source fossil.</span></div>
+        <div class="gate-card"><span class="num">05</span><strong>Fossilization readout</strong><span>Report which benchmarks still move models and which mainly preserve history.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s11">
+    <div class="slide-inner">
+      <p class="eyebrow">Current repo boundary</p>
+      <h2>Today this is a research deck, not yet a results deck.</h2>
+      <div class="repo-status">
+        <div class="visual-shell">
+          <div class="panel-label">Present in repository</div>
+          <ul class="status-list ready">
+            <li>Project frame: "Does this benchmark become a fossil?"</li>
+            <li>Deck and essay surfaces under docs.</li>
+            <li>MIT license for public sharing.</li>
+          </ul>
+        </div>
+        <div class="visual-shell">
+          <div class="panel-label">Still needed for empirical claims</div>
+          <ul class="status-list">
+            <li>Runnable evaluation scripts and benchmark adapters.</li>
+            <li>Dataset manifests, model configs, and contamination notes.</li>
+            <li>Pre/post-training scores across the Fossils-M field.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="slide-note">This boundary is intentional: the deck can present the project while leaving room for real measurements.</p>
+    </div>
+  </section>
+
+  <div class="footer-controls" aria-hidden="false">
+    <button class="copy-button" id="copyOutline" type="button">Copy outline</button>
+    <span id="counter">1 / 11</span>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var counter = document.getElementById("counter");
+    var progressBar = document.getElementById("progressBar");
+    var copyButton = document.getElementById("copyOutline");
+    var current = 0;
+
+    function update(i) {
+      current = Math.max(0, Math.min(slides.length - 1, i));
+      counter.textContent = String(current + 1) + " / " + String(slides.length);
+      progressBar.style.width = String(((current + 1) / slides.length) * 100) + "%";
+    }
+
+    function go(i) {
+      update(i);
+      slides[current].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === " ") {
+        event.preventDefault();
+        go(current + 1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        go(current - 1);
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        go(0);
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        go(slides.length - 1);
+      }
+    });
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          update(slides.indexOf(entry.target));
+        }
+      });
+    }, { threshold: 0.62 });
+
+    slides.forEach(function (slide) {
+      observer.observe(slide);
+    });
+
+    copyButton.addEventListener("click", function () {
+      var outline = slides.map(function (slide, index) {
+        var eyebrow = slide.querySelector(".eyebrow");
+        var title = slide.querySelector("h1, h2");
+        return String(index + 1) + ". " + (eyebrow ? eyebrow.textContent + " - " : "") + (title ? title.textContent : "");
+      }).join("\\n");
+
+      navigator.clipboard.writeText(outline).then(function () {
+        copyButton.textContent = "Copied";
+        copyButton.classList.add("copied");
+        window.setTimeout(function () {
+          copyButton.textContent = "Copy outline";
+          copyButton.classList.remove("copied");
+        }, 1400);
+      });
+    });
+
+    update(0);
+  })();
+</script>
+</body>
+</html>
